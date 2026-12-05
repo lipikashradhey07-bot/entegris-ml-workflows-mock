@@ -1,0 +1,27 @@
+name: Entegris Keyless GCP Auth Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify-gcp-connection:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authenticate to GCP without JSON Keys
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'PASTE_YOUR_PROVIDER_NAME_HERE'
+          service_account: 'github-mlops-sa@https://gserviceaccount.com'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Verify Access to us-west1 Artifact Registry
+        run: |
+          gcloud artifacts repositories list --location=us-west1
